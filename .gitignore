@@ -3,10 +3,11 @@ bin/
 !bin/github_changelog_generator
 pkg/
 coverage/
+Gemfile.lock
 .bundle
-spec/*.lock
 doc
 .yardoc
-Gemfile.lock
-gemfiles/Gemfile.2_4_0.lock
-gemfiles/Gemfile.jruby-9.1.5.0.lock
+github-changelog-generator.iml
+github_changelog_generator-*.gem
+vendor/
+.claude/

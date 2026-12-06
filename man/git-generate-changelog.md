@@ -11,197 +11,249 @@ Automatically generate changelog from your tags, issues, labels and pull request
 
 ## OPTIONS
 
-  -u, --user [USER]
+  -u, --user USER
 
-  Username of the owner of target GitHub repo
+  Username of the owner of target GitHub repo.
 
-  -p, --project [PROJECT]
+  -p, --project PROJECT
 
-  Name of project on GitHub
+  Name of project on GitHub.
 
-  -t, --token [TOKEN]
+  -t, --token TOKEN
 
   To make more than 50 requests per hour your GitHub token is required. You can generate it at: https://github.com/settings/tokens/new
 
-  -f, --date-format [FORMAT]
+  -f, --date-format FORMAT
 
-  Date format. Default is %Y-%m-%d
+  Date format. Default is %Y-%m-%d.
 
-  -o, --output [NAME]
+  -o, --output NAME
 
-  Output file. Default is CHANGELOG.md
+  Output file. To print to STDOUT instead, use blank as path. Default is CHANGELOG.md.
 
-  -b, --base [NAME]
+  -b, --base NAME
 
-  Optional base file to append generated changes to.
+  Optional base file to append generated changes to. Default is HISTORY.md.
 
-   --bugs-label [LABEL]
+  --summary-label LABEL
 
-   Setup custom label for bug-fixes section. Default is "**Fixed bugs:**
+  Set up custom label for the release summary section. Default is "".
 
-   --enhancement-label [LABEL]
+  --breaking-label LABEL
 
-   Setup custom label for enhancements section. Default is "**Implemented enhancements:**"
+  Set up custom label for breaking changes section. Default is "**Breaking changes:**".
 
-   --issues-label [LABEL]
+  --enhancement-label LABEL
 
-   Setup custom label for closed-issues section. Default is "**Closed issues:**"
+  Set up custom label for enhancements section. Default is "**Implemented enhancements:**".
 
-   --header-label [LABEL]
+  --bugs-label LABEL
 
-   Setup custom header label. Default is "# Changelog"
+  Set up custom label for bug-fixes section. Default is "**Fixed bugs:**".
 
-   --front-matter [JSON]
+  --deprecated-label LABEL
 
-   Add YAML front matter. Formatted as JSON because it's easier to add on the command line
+  Set up custom label for deprecated section. Default is "**Deprecated:**".
 
-   --pr-label [LABEL]
+  --removed-label LABEL
 
-   Setup custom label for pull requests section. Default is "**Merged pull requests:**"
+  Set up custom label for removed section. Default is "**Removed:**".
 
-   --[no-]issues
+  --security-label LABEL
 
-   Include closed issues in changelog. Default is true
+  Set up custom label for security section. Default is "**Security:**".
 
-   --[no-]issues-wo-labels
+  --issues-label LABEL
 
-   Include closed issues without labels in changelog. Default is true
+  Set up custom label for closed-issues section. Default is "**Closed issues:**".
 
-   --[no-]pr-wo-labels
+  --header-label LABEL
 
-   Include pull requests without labels in changelog. Default is true
+  Set up custom header label. Default is "# Changelog".
 
-   --[no-]pull-requests
+  --configure-sections HASH, STRING
 
-   Include pull-requests in changelog. Default is true
+  Define your own set of sections which overrides all default sections.
 
-   --[no-]filter-by-milestone
+  --add-sections HASH, STRING
 
-   Use milestone to detect when issue was resolved. Default is true
+  Add new sections but keep the default sections.
 
-   --[no-]author
+  --front-matter JSON
 
-   Add author of pull-request in the end. Default is true
+  Add YAML front matter. Formatted as JSON because it's easier to add on the command line.
 
-   --usernames-as-github-logins
+  --pr-label LABEL
 
-   Use GitHub tags instead of Markdown links for the author of an issue or pull-request.
+  Set up custom label for pull requests section. Default is "**Merged pull requests:**".
 
-   --unreleased-only
+  --[no-]issues
 
-   Generate log from unreleased closed issues only.
+  Include closed issues in changelog. Default is true.
 
-   --[no-]unreleased
+  --[no-]issues-wo-labels
 
-   Add to log unreleased closed issues. Default is true
+  Include closed issues without labels in changelog. Default is true.
 
-   --unreleased-label [label]
+  --[no-]pr-wo-labels
 
-   Setup custom label for unreleased closed issues section. Default is "**Unreleased:**"
+  Include pull requests without labels in changelog. Default is true.
 
-   --[no-]compare-link
+  --[no-]pull-requests
 
-   Include compare link (Full Changelog) between older version and newer version. Default is true
+  Include pull-requests in changelog. Default is true.
 
-   --include-labels x,y,z
+  --[no-]filter-by-milestone
 
-   Only issues with the specified labels will be included in the changelog.
+  Use milestone to detect when issue was resolved. Default is true.
 
-   --exclude-labels x,y,z
+  --[no-]issues-of-open-milestones
 
-   Issues with the specified labels will be always excluded from changelog. Default is 'duplicate,question,invalid,wontfix'
+  Include issues of open milestones. Default is true.
 
-   --bug-labels x,y,z
+  --[no-]author
 
-   Issues with the specified labels will be always added to "Fixed bugs" section. Default is 'bug,Bug'
+  Add author of pull request at the end. Default is true.
 
-   --enhancement-labels x,y,z
+  --usernames-as-github-logins
 
-   Issues with the specified labels will be always added to "Implemented enhancements" section. Default is 'enhancement,Enhancement'
+  Use GitHub tags instead of Markdown links for the author of an issue or pull-request.
 
-   --exclude-tags x,y,z
+  --unreleased-only
 
-   Changelog will exclude specified tags
+  Generate log from unreleased closed issues only.
 
-   --exclude-tags-regex [REGEX]
+  --[no-]unreleased
 
-   Apply a regular expression on tag names so that they can be excluded, for example: --exclude-tags-regex ".*\+\d{1,}"
+  Add to log unreleased closed issues. Default is true.
 
-   --since-tag x
+  --unreleased-label LABEL
 
-   Changelog will start after specified tag
+  Set up custom label for unreleased closed issues section. Default is "**Unreleased:**".
 
-   --due-tag x
+  --[no-]compare-link
 
-   Changelog will end before specified tag
+  Include compare link (Full Changelog) between older version and newer version. Default is true.
 
-   --max-issues [NUMBER]
+  --include-labels x,y,z
 
-   Max number of issues to fetch from GitHub. Default is unlimited
+  Of the labeled issues, only include the ones with the specified labels.
 
-   --release-url [URL]
+  --exclude-labels x,y,z
 
-   The URL to point to for release links, in printf format (with the tag as variable).
+  Issues with the specified labels will be excluded from changelog. Default is 'duplicate,question,invalid,wontfix'.
 
-   --github-site [URL]
+  --summary-labels x,y,z
 
-   The Enterprise Github site on which your project is hosted.
+  Issues with these labels will be added to a new section, called "Release Summary". The section display only body of issues. Default is 'Release summary,release-summary,Summary,summary'.
 
-   --github-api [URL]
+  --breaking-labels x,y,z
 
-   The enterprise endpoint to use for your Github API.
+  Issues with these labels will be added to a new section, called "Breaking changes". Default is 'backwards-incompatible,breaking'.
 
-   --simple-list
+  --enhancement-labels x,y,z
 
-   Create simple list from issues and pull requests. Default is false.
+  Issues with the specified labels will be added to "Implemented enhancements" section. Default is 'enhancement,Enhancement'.
 
-   --future-release [RELEASE-VERSION]
+  --bug-labels x,y,z
 
-   Put the unreleased changes in the specified release number.
+  Issues with the specified labels will be added to "Fixed bugs" section. Default is 'bug,Bug'.
 
-   --release-branch [RELEASE-BRANCH]
+  --deprecated-labels x,y,z
 
-   Limit pull requests to the release branch, such as master or release
+  Issues with the specified labels will be added to a section called "Deprecated". Default is 'deprecated,Deprecated'.
 
-   --http-cache
+  --removed-labels x,y,z
 
-   Use HTTP Cache to cache GitHub API requests (useful for large repos) Default is true.
+  Issues with the specified labels will be added to a section called "Removed". Default is 'removed,Removed'.
 
-   --[no-]cache-file [CACHE-FILE]
+  --security-labels x,y,z
 
-   Filename to use for cache. Default is github-changelog-http-cache in a temporary directory.
+  Issues with the specified labels will be added to a section called "Security fixes". Default is 'security,Security'.
 
-   --cache-log [CACHE-LOG]
+  --issue-line-labels x,y,z
 
-   Filename to use for cache log. Default is github-changelog-logger.log in a temporary directory.
+  The specified labels will be shown in brackets next to each matching issue. Use "ALL" to show all labels. Default is [].
 
-    --ssl-ca-file [PATH]
+  --exclude-tags x,y,z
 
-   Path to cacert.pem file. Default is a bundled lib/github_changelog_generator/ssl_certs/cacert.pem. Respects SSL_CA_PATH.
+  Changelog will exclude specified tags.
 
-   --require file1.rb,file2.rb
+  --exclude-tags-regex REGEX
 
-   Paths to Ruby file(s) to require before generating changelog.
+  Apply a regular expression on tag names so that they can be excluded, for example: --exclude-tags-regex ".*\+\d{1,}".
 
-   --[no-]verbose
+  --since-tag x
 
-   Run verbosely. Default is true
+  Changelog will start after specified tag.
 
-   --configure-sections [HASH, STRING]
+  --due-tag x
 
-   Define your own set of sections which overrides all default sections") do |v|
+  Changelog will end before specified tag.
 
-   --add-sections [HASH, STRING]
+  --since-commit x
+  
+  Fetch only commits after this time. eg. "2017-01-01 10:00:00"
 
-   Add new sections but keep the default sections"
+  --max-issues NUMBER
 
-   -v, --version
+  Maximum number of issues to fetch from GitHub. Default is unlimited.
 
-   Print version number
+  --release-url URL
 
-   -h, --help
+  The URL to point to for release links, in printf format (with the tag as variable).
 
-   Displays Help
+  --github-site URL
+
+  The Enterprise GitHub site where your project is hosted.
+
+  --github-api URL
+
+  The enterprise endpoint to use for your GitHub API.
+
+  --simple-list
+
+  Create a simple list from issues and pull requests. Default is false.
+
+  --future-release RELEASE-VERSION
+
+  Put the unreleased changes in the specified release number.
+
+  --release-branch RELEASE-BRANCH
+
+  Limit pull requests to the release branch, such as master or release.
+
+  --http-cache
+
+  Use HTTP Cache to cache GitHub API requests (useful for large repos). Default is true.
+
+  --[no-]cache-file CACHE-FILE
+
+  Filename to use for cache. Default is github-changelog-http-cache in a temporary directory.
+
+  --cache-log CACHE-LOG
+
+  Filename to use for cache log. Default is github-changelog-logger.log in a temporary directory.
+
+  --ssl-ca-file PATH
+
+  Path to cacert.pem file. Default is a bundled lib/github_changelog_generator/ssl_certs/cacert.pem. Respects SSL_CA_PATH.
+
+  --require file1.rb,file2.rb
+
+  Paths to Ruby file(s) to require before generating changelog.
+
+  --[no-]verbose
+
+  Run verbosely. Default is true.
+
+  -v, --version
+
+  Print version number.
+
+  -h, --help
+
+  Displays Help.
 
 ## REBASED COMMITS
 
@@ -215,8 +267,8 @@ Written by Petr Korolev sky4winder@gmail.com
 
 ## REPORTING BUGS
 
-&lt;<https://github.com/skywinder/github-changelog-generator/issues>&gt;
+&lt;<https://github.com/github-changelog-generator/github-changelog-generator/issues>&gt;
 
 ## SEE ALSO
 
-&lt;<https://github.com/skywinder/github-changelog-generator/>&gt;
+&lt;<https://github.com/github-changelog-generator/github-changelog-generator/>&gt;

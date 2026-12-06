@@ -1,4 +1,6 @@
-require "github_changelog_generator/generator/section"
+# frozen_string_literal: true
+
+require_relative "section"
 
 module GitHubChangelogGenerator
   # This class generates the content for a single changelog entry. An entry is
@@ -15,7 +17,7 @@ module GitHubChangelogGenerator
 
     def initialize(options = Options.new({}))
       @content = ""
-      @options = Options.new(options)
+      @options = options.is_a?(Options) ? options : Options.new(options)
     end
 
     # Generates log entry with header and body
@@ -36,6 +38,15 @@ module GitHubChangelogGenerator
       @content = generate_header(newer_tag_name, newer_tag_link, newer_tag_time, older_tag_name, project_url)
       @content += generate_body(pull_requests, issues)
       @content
+    end
+
+    def line_labels_for(issue)
+      labels = if @options[:issue_line_labels] == ["ALL"]
+                 issue["labels"]
+               else
+                 issue["labels"].select { |label| @options[:issue_line_labels].include?(label["name"]) }
+               end
+      labels.map { |label| " \[[#{label['name']}](#{label['url'].sub('api.github.com/repos', 'github.com')})\]" }.join("")
     end
 
     private
@@ -61,7 +72,7 @@ module GitHubChangelogGenerator
     def parse_sections(sections_desc)
       require "json"
 
-      sections_desc = sections_desc.to_json if sections_desc.class == Hash
+      sections_desc = sections_desc.to_json if sections_desc.instance_of?(Hash)
 
       begin
         sections_json = JSON.parse(sections_desc)
@@ -70,7 +81,7 @@ module GitHubChangelogGenerator
       end
 
       sections_json.collect do |name, v|
-        Section.new(name: name.to_s, prefix: v["prefix"], labels: v["labels"], options: @options)
+        Section.new(name: name.to_s, prefix: v["prefix"], labels: v["labels"], body_only: v["body_only"], options: @options)
       end
     end
 
@@ -123,6 +134,7 @@ module GitHubChangelogGenerator
     # @return [Array] Section objects.
     def default_sections
       [
+        Section.new(name: "summary", prefix: @options[:summary_prefix], labels: @options[:summary_labels], options: @options, body_only: true),
         Section.new(name: "breaking", prefix: @options[:breaking_prefix], labels: @options[:breaking_labels], options: @options),
         Section.new(name: "enhancements", prefix: @options[:enhancement_prefix], labels: @options[:enhancement_labels], options: @options),
         Section.new(name: "bugs", prefix: @options[:bug_prefix], labels: @options[:bug_labels], options: @options),
@@ -163,7 +175,7 @@ module GitHubChangelogGenerator
         # default sections followed by any --add-sections sections in
         # user-defined order, or --configure-sections in user-defined order.
         # Ignore the order of the issue labels from github which cannot be
-        # controled by the user.
+        # controlled by the user.
         @sections.each do |section|
           unless (section.labels & label_names).empty?
             section.issues << issue
@@ -197,19 +209,12 @@ module GitHubChangelogGenerator
                        # Only add unmapped issues
                        issues.select { |issue| issue["labels"].any? }
                      end
-        merged = Section.new(name: name, prefix: prefix, labels: [], issues: add_issues, options: @options) unless add_issues.empty?
-        @sections << merged
+        unless add_issues.empty?
+          merged = Section.new(name: name, prefix: prefix, labels: [], issues: add_issues, options: @options)
+          @sections << merged
+        end
       end
       nil
-    end
-
-    def line_labels_for(issue)
-      labels = if @options[:issue_line_labels] == ["ALL"]
-                 issue["labels"]
-               else
-                 issue["labels"].select { |label| @options[:issue_line_labels].include?(label["name"]) }
-               end
-      labels.map { |label| " \[[#{label['name']}](#{label['url'].sub('api.github.com/repos', 'github.com')})\]" }.join("")
     end
   end
 end

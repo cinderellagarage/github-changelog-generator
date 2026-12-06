@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "pathname"
-
 module GitHubChangelogGenerator
   ParserError = Class.new(StandardError)
 
@@ -22,30 +20,25 @@ module GitHubChangelogGenerator
   #
   class ParserFile
     # @param options [Hash] options to be configured from file contents
-    # @param file [nil,IO] configuration file handle, defaults to opening `.github_changelog_generator`
-    def initialize(options, file = open_settings_file)
+    # @param io [nil, IO] configuration file handle
+    def initialize(options, io = nil)
       @options = options
-      @file = file
+      @io = io
     end
 
     # Sets options using configuration file content
     def parse!
-      return unless @file
-      @file.each_with_index { |line, i| parse_line!(line, i + 1) }
-      @file.close
+      return unless @io
+
+      @io.each_with_index { |line, i| parse_line!(line, i + 1) }
+      @io.close
     end
 
     private
 
-    FILENAME = ".github_changelog_generator"
-
-    def open_settings_file
-      path = Pathname(File.expand_path(FILENAME))
-      File.open(path) if path.exist?
-    end
-
     def parse_line!(line, line_number)
       return if non_configuration_line?(line)
+
       option_name, value = extract_pair(line)
       @options[option_key_for(option_name)] = convert_value(value, option_name)
     rescue StandardError
@@ -54,7 +47,7 @@ module GitHubChangelogGenerator
 
     # Returns true if the line starts with a pound sign or a semi-colon.
     def non_configuration_line?(line)
-      line =~ /^[\#;]/ || line =~ /^[\s]+$/
+      line =~ /^[\#;]/ || line =~ /^\s+$/
     end
 
     # Returns a the option name as a symbol and its string value sans newlines.
@@ -67,7 +60,7 @@ module GitHubChangelogGenerator
     end
 
     KNOWN_ARRAY_KEYS = %i[exclude_labels include_labels
-                          breaking_labels enhancement_labels bug_labels
+                          summary_labels breaking_labels enhancement_labels bug_labels
                           deprecated_labels removed_labels security_labels
                           issue_line_labels between_tags exclude_tags]
     KNOWN_INTEGER_KEYS = [:max_issues]

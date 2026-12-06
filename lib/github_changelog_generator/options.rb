@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "delegate"
-require "github_changelog_generator/helper"
+require_relative "helper"
 
 module GitHubChangelogGenerator
   # This class wraps Options, and knows a list of known options. Others options
@@ -25,6 +25,7 @@ module GitHubChangelogGenerator
       bug_prefix
       cache_file
       cache_log
+      config_file
       compare_link
       configure_sections
       date_format
@@ -37,6 +38,7 @@ module GitHubChangelogGenerator
       exclude_tags
       exclude_tags_regex
       filter_issues_by_milestone
+      issues_of_open_milestones
       frontmatter
       future_release
       github_endpoint
@@ -44,8 +46,10 @@ module GitHubChangelogGenerator
       header
       http_cache
       include_labels
+      include_tags_regex
       issue_prefix
       issue_line_labels
+      issue_line_body
       issues
       max_issues
       merge_prefix
@@ -61,7 +65,10 @@ module GitHubChangelogGenerator
       security_prefix
       simple_list
       since_tag
+      since_commit
       ssl_ca_file
+      summary_labels
+      summary_prefix
       token
       unreleased
       unreleased_label
@@ -103,8 +110,13 @@ module GitHubChangelogGenerator
     # Pretty-prints a censored options hash, if :verbose.
     def print_options
       return unless self[:verbose]
+
       Helper.log.info "Using these options:"
-      pp(censored_values)
+      # For ruby 2.5.0+
+      censored_values.each do |key, value|
+        print(key.inspect, "=>", value.inspect)
+        puts ""
+      end
       puts ""
     end
 
@@ -133,7 +145,17 @@ module GitHubChangelogGenerator
     #
     # @return [Hash] The GitHub `:token` key is censored in the output.
     def censored_values
-      values.clone.tap { |opts| opts[:token] = opts[:token].nil? ? "No token used" : "hidden value" }
+      values.clone.tap { |opts| opts[:token] = censored_token(opts[:token]) }
+    end
+
+    def censored_token(opts_token)
+      if !opts_token.nil?
+        "Used token from options"
+      elsif ENV["CHANGELOG_GITHUB_TOKEN"]
+        "Used token from environment variable"
+      else
+        "No token used"
+      end
     end
 
     def unsupported_options
